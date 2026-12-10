@@ -246,15 +246,22 @@ IDENTIFIER_NAME_WORDS = frozenset({
 # is not more of anything than subject 3, nor station 10002 than station 10001.
 # These columns repeat (three readings per participant), so they fail the
 # uniqueness test that identifiers must pass.
+# A respondent, student, pupil, child, infant or volunteer is one person; a tree,
+# seedling, fish, bird, pig or cow is one organism. "Plant" is left out: it names
+# a factory or a site as often as an organism.
 ENTITY_NAME_WORDS = frozenset({
     "subject", "participant", "patient", "animal", "mouse", "rat", "donor", "individual",
     "specimen", "station", "sta", "stn", "site", "plot",
+    "respondent", "student", "pupil", "child", "infant", "volunteer",
+    "tree", "seedling", "fish", "bird", "pig", "cow",
 }) | IDENTIFIER_NAME_WORDS
 # The entities that are one subject each. Comparing them one by one is rarely
 # the question, so they are a grouping of last resort; sites and stations are not.
 INDIVIDUAL_NAME_WORDS = frozenset({
     "subject", "participant", "patient", "animal", "mouse", "rat", "donor", "individual",
     "specimen", "id", "ids", "key", "uuid",
+    "respondent", "student", "pupil", "child", "infant", "volunteer",
+    "tree", "seedling", "fish", "bird", "pig", "cow",
 })
 # Key words that end the name of a subject measured more than once (a person, an
 # animal, a station) after a word saying which: "Patient ID", "Mouse #", "subject#".

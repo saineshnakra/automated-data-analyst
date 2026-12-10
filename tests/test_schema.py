@@ -7,7 +7,9 @@ import pandas as pd
 
 from ada import analyze
 from ada.schema import (
+    ENTITY_NAME_WORDS,
     IDENTIFIER_NAME_WORDS,
+    INDIVIDUAL_NAME_WORDS,
     MEASURE_KEYWORDS,
     add_row_summary,
     detect_roles,
@@ -25,6 +27,13 @@ from ada.schema import (
     row_noun,
     row_summary_columns,
     running_total_columns,
+)
+
+# People in surveys and education, plants in field studies, and animals other
+# than the mouse and rat the module already names.
+SURVEY_PLANT_AND_ANIMAL_WORDS = (
+    "Respondent", "Student", "Pupil", "Child", "Infant", "Volunteer",
+    "Tree", "Seedling", "Fish", "Bird", "Pig", "Cow",
 )
 
 
@@ -229,6 +238,32 @@ class SubjectColumnTests(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.assertFalse(looks_like_subject(name, pd.Series(values)))
+
+    def test_survey_plant_and_animal_words_are_subjects(self):
+        for name in SURVEY_PLANT_AND_ANIMAL_WORDS:
+            with self.subTest(name=name):
+                self.assertTrue(is_subject_name(name))
+                self.assertIn(name.lower(), ENTITY_NAME_WORDS)
+                self.assertIn(name.lower(), INDIVIDUAL_NAME_WORDS)
+
+    def test_repeated_codes_under_a_survey_plant_or_animal_word_name_a_subject(self):
+        codes = pd.Series(np.repeat(np.arange(1, 11), 4))
+        for name in SURVEY_PLANT_AND_ANIMAL_WORDS:
+            with self.subTest(name=name):
+                self.assertTrue(looks_like_subject(name, codes))
+
+    def test_a_survey_plant_or_animal_word_on_every_row_or_once_is_not_a_subject(self):
+        for name in SURVEY_PLANT_AND_ANIMAL_WORDS:
+            with self.subTest(name=name):
+                self.assertFalse(looks_like_subject(name, pd.Series(range(1, 41))))
+                self.assertFalse(looks_like_subject(name, pd.Series([1] * 40)))
+
+    def test_plant_is_left_out_because_it_names_a_factory_as_often_as_an_organism(self):
+        codes = pd.Series(np.repeat(np.arange(1, 11), 4))
+        self.assertNotIn("plant", ENTITY_NAME_WORDS)
+        self.assertNotIn("plant", INDIVIDUAL_NAME_WORDS)
+        self.assertFalse(is_subject_name("Plant"))
+        self.assertFalse(looks_like_subject("Plant", codes))
 
 
 class CalendarPartTests(unittest.TestCase):

@@ -62,7 +62,7 @@ from ada.compare import (
     within_group_correlation,
     without_extremes,
 )
-from ada.schema import ColumnRoles
+from ada.schema import ColumnRoles, detect_roles
 
 
 def two_groups(shift: float, size: int = 60, seed: int = 0) -> pd.DataFrame:
@@ -336,6 +336,13 @@ class EntityTests(unittest.TestCase):
                             numeric=("x",), dimensions=())
 
         self.assertEqual(entity_column(frame, roles), "Patient ID")
+
+    def test_a_0_or_1_flag_is_not_the_entity_column(self):
+        frame = pd.DataFrame({"LAKE": [1, 0, 1, 0], "TREE": [1, 1, 1, 0]})
+        roles = detect_roles(frame)
+
+        self.assertIn("TREE", roles.flags)
+        self.assertIsNone(entity_column(frame, roles))
 
 
 class DifferenceScanTests(unittest.TestCase):
