@@ -2846,7 +2846,8 @@ def entity_column(dataframe: pd.DataFrame, roles: ColumnRoles) -> str | None:
     climbs and starts again at the next run (``within_axis``). A column of
     unique values describes one row each and needs no reduction, and a decimal
     reading named like a unit ("NO", nitric oxide) or a column that could be
-    the measure is a measurement, not a unit.
+    the measure is a measurement, not a unit. A 0/1 flag records whether a
+    condition holds, not which unit a row belongs to.
     """
     measures = {roles.measure, roles.date, *(getattr(roles, "measure_alternatives", ()) or ())}
     excluded = tuple(column for column in measures if column)
@@ -2855,7 +2856,7 @@ def entity_column(dataframe: pd.DataFrame, roles: ColumnRoles) -> str | None:
     candidates = [roles.identifier, *(column for column in dataframe.columns
                                       if is_entity_name(column, dataframe.columns))]
     for column in dict.fromkeys(column for column in candidates if column):
-        if column not in dataframe.columns or column in measures:
+        if column not in dataframe.columns or column in measures or column in roles.flags:
             continue
         values = dataframe[column].dropna()
         if values.nunique() >= 2 and bool(values.duplicated().any()) and (
